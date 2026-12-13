@@ -981,7 +981,7 @@ class HomeWeatherPanel extends HTMLElement {
         if (tsEl && timestamp) {
           try {
             const dt = new Date(timestamp);
-            tsEl.textContent = dt.toLocaleString(this._getUiLocale());
+            tsEl.textContent = this._getUiLanguage() === "de" ? dt.toLocaleString(this._getUiLocale()) : dt.toLocaleString();
           } catch (e) {
             tsEl.textContent = timestamp;
           }
@@ -7385,7 +7385,7 @@ class HomeWeatherPanel extends HTMLElement {
     const { lat, lon } = this._getHomeCoordinates();
 
     const sunTimes = this._getSunTimes(lat, lon, now);
-    const sunriseStr = sunTimes.sunrise ? sunTimes.sunrise.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" }) : "—";
+    const sunriseStr = sunTimes.sunrise ? (this._getUiLanguage() === "de" ? sunTimes.sunrise.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" }) : sunTimes.sunrise.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })) : "—";
     const sunsetStr = sunTimes.sunset ? sunTimes.sunset.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
     const solarNoonStr = sunTimes.solar_noon ? sunTimes.solar_noon.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
     const civilBeginStr = sunTimes.civil_twilight_begin ? sunTimes.civil_twilight_begin.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
