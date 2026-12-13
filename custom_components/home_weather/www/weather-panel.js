@@ -1,6 +1,472 @@
 /**
  * Home Weather Panel - Vanilla JS (no Lit) for HA custom panel compatibility
  */
+const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
+  "Current conditions": "Aktuelle Wetterlage",
+  "Current Conditions": "Aktuelle Wetterlage",
+  "CURRENT CONDITIONS": "AKTUELLE WETTERLAGE",
+  "Today's range": "Temperaturspanne heute",
+  "Humidity": "Luftfeuchtigkeit",
+  "Wind": "Wind",
+  "Gusts": "Böen",
+  "UV Index": "UV-Index",
+  "Pressure": "Luftdruck",
+  "Clouds": "Bewölkung",
+  "Feels": "Gefühlt",
+  "Feels Like": "Gefühlte Temperatur",
+  "Very high": "Sehr hoch",
+  "Moderate": "Mittel",
+  "High": "Hoch",
+  "Low": "Tief",
+  "Hourly forecast": "Stündliche Vorhersage",
+  "Next 24 hours": "Nächste 24 Stunden",
+  "Now": "Jetzt",
+  "7-day forecast": "7-Tage-Vorhersage",
+  "Daily outlook": "Tagesübersicht",
+  "Today": "Heute",
+  "Tomorrow": "Morgen",
+  "Forecast details": "Vorhersagedetails",
+  "Precipitation": "Niederschlag",
+  "Precip Amount": "Niederschlagsmenge",
+  "Wind Gusts": "Windböen",
+  "Dew Point": "Taupunkt",
+  "Cloud Cover": "Bewölkung",
+  "High": "Höchstwert",
+  "Low": "Tiefstwert",
+  "Moon": "Mond",
+  "Lunar cycle": "Mondphase",
+  "New Moon": "Neumond",
+  "Waxing Crescent": "Zunehmende Sichel",
+  "First Quarter": "Erstes Viertel",
+  "Waxing Gibbous": "Zunehmender Mond",
+  "Full Moon": "Vollmond",
+  "Waning Gibbous": "Abnehmender Mond",
+  "Last Quarter": "Letztes Viertel",
+  "Waning Crescent": "Abnehmende Sichel",
+  "Sun": "Sonne",
+  "Solar times": "Sonnenzeiten",
+  "Sunrise": "Sonnenaufgang",
+  "Sunset": "Sonnenuntergang",
+  "Solar noon": "Sonnenhöchststand",
+  "Day length": "Tageslänge",
+  "Civil twilight": "Bürgerliche Dämmerung",
+  "Data by sunrise-sunset.org": "Daten von sunrise-sunset.org",
+  "Clear Night": "Klarer Nachthimmel",
+  "Cloudy": "Bewölkt",
+  "Exceptional": "Außergewöhnlich",
+  "Hurricane": "Hurrikan",
+  "Tropical Storm": "Tropischer Sturm",
+  "Tornado": "Tornado",
+  "Fog": "Nebel",
+  "Hail": "Hagel",
+  "Thunderstorm": "Gewitter",
+  "Partly Cloudy": "Teilweise bewölkt",
+  "Pouring Rain": "Starkregen",
+  "Rain": "Regen",
+  "Snow": "Schnee",
+  "Snow & Rain": "Schnee und Regen",
+  "Sunny": "Sonnig",
+  "Windy": "Windig",
+  "Windy & Cloudy": "Windig und bewölkt",
+  "Alerts": "Warnungen",
+  "Active weather alerts": "Aktive Wetterwarnungen",
+  "No active weather alerts for your area.": "Für deinen Standort liegen keine aktiven Wetterwarnungen vor.",
+  "Loading alerts…": "Warnungen werden geladen …",
+  "Where": "Ort",
+  "When": "Zeitpunkt",
+  "Effective": "Gültig ab",
+  "Expires": "Läuft ab",
+  "Toggle details": "Details umschalten",
+  "Alert": "Warnung",
+  "Watch": "Vorwarnung",
+  "Advisory": "Hinweis",
+  "Settings": "Einstellungen",
+  "Appearance": "Darstellung",
+  "General": "Allgemein",
+  "Advanced": "Erweitert",
+  "Announcements": "Durchsagen",
+  "Hazard Monitoring": "Gefahrenüberwachung",
+  "Safety": "Sicherheit",
+  "Alert Zones": "Warngebiete",
+  "Weather Source": "Wetterquelle",
+  "Weather Entity": "Wetter-Entität",
+  "Required weather entity": "Erforderliche Wetter-Entität",
+  "Select weather entity…": "Wetter-Entität auswählen …",
+  "No weather entities found. Add a weather integration in Home Assistant first.": "Keine Wetter-Entitäten gefunden. Richte zuerst eine Wetter-Integration in Home Assistant ein.",
+  "Required. Must support hourly and daily forecasts.": "Erforderlich. Die Entität muss stündliche und tägliche Vorhersagen unterstützen.",
+  "Forecast Settings": "Vorhersageeinstellungen",
+  "Forecast add-ons": "Vorhersageoptionen",
+  "Forecast tuning thresholds and AI message rewriting.": "Schwellenwerte für Vorhersagen und KI-gestützte Textüberarbeitung.",
+  "Hourly trends": "Stündlicher Verlauf",
+  "Next 24 hours from your weather entity": "Nächste 24 Stunden laut Wetter-Entität",
+  "Alerts": "Warnungen",
+  "Open Settings": "Einstellungen öffnen",
+  "Open Hazard Map": "Gefahrenkarte öffnen",
+  "Open Space Map": "Weltraumkarte öffnen",
+  "Back to dashboard": "Zurück zur Übersicht",
+  "Back to Dashboard": "Zurück zur Übersicht",
+  "Back to Hazard Map": "Zurück zur Gefahrenkarte",
+  "Back to Settings": "Zurück zu den Einstellungen",
+  "Back to Space Map": "Zurück zur Weltraumkarte",
+  "Open Home Assistant sidebar": "Home-Assistant-Seitenleiste öffnen",
+  "Open sidebar": "Seitenleiste öffnen",
+  "Open menu": "Menü öffnen",
+  "Close menu": "Menü schließen",
+  "Menu": "Menü",
+  "Home Weather": "Home Weather",
+  "Weather data not available. Please configure the integration in Settings.": "Keine Wetterdaten verfügbar. Bitte richte die Integration in den Einstellungen ein.",
+  "Retry": "Erneut versuchen",
+  "Loading current conditions": "Aktuelle Wetterdaten werden geladen",
+  "Loading hourly forecast": "Stündliche Vorhersage wird geladen",
+  "Loading daily forecast": "Tägliche Vorhersage wird geladen",
+  "Loading...": "Wird geladen …",
+  "Loading…": "Wird geladen …",
+  "Connecting...": "Verbindung wird hergestellt …",
+  "Failed to load alerts": "Warnungen konnten nicht geladen werden",
+  "Failed to load space map.": "Weltraumkarte konnte nicht geladen werden.",
+  "Failed to load configuration": "Konfiguration konnte nicht geladen werden",
+  "Failed to load weather data": "Wetterdaten konnten nicht geladen werden",
+  "Failed to load zone editor": "Zonen-Editor konnte nicht geladen werden",
+  "Failed to load ApexCharts": "ApexCharts konnten nicht geladen werden",
+  "Could not check for updates": "Updates konnten nicht gesucht werden",
+  "Check Failed": "Prüfung fehlgeschlagen",
+  "Checking…": "Wird geprüft …",
+  "Checking for updates…": "Suche nach Updates …",
+  "Update Available": "Update verfügbar",
+  "Version unknown": "Version unbekannt",
+  "Installed": "Installiert",
+  "Latest Release": "Neueste Version",
+  "Latest Commit": "Letzter Commit",
+  "Updated —": "Aktualisiert —",
+  "All changes saved": "Alle Änderungen gespeichert",
+  "it saved": "gespeichert",
+  "Save": "Speichern",
+  "Save settings first": "Speichere zuerst die Einstellungen",
+  "Save to generate URLs": "Speichern, um URLs zu erzeugen",
+  "Reset to defaults": "Auf Standardwerte zurücksetzen",
+  "Add": "Hinzufügen",
+  "Remove": "Entfernen",
+  "Skip": "Überspringen",
+  "Optional": "Optional",
+  "Enabled": "Aktiviert",
+  "Default": "Standard",
+  "None": "Keine",
+  "Unknown": "Unbekannt",
+  "Unknown error": "Unbekannter Fehler",
+  "Test": "Testen",
+  "Test alert": "Warnung testen",
+  "Test announcement": "Durchsage testen",
+  "Test forecast": "Vorhersage testen",
+  "Test siren": "Sirene testen",
+  "Test sunrise": "Sonnenaufgang testen",
+  "Test sunset": "Sonnenuntergang testen",
+  "Test trigger": "Auslöser testen",
+  "Test webhook": "Webhook testen",
+  "Weather update": "Wetteraktualisierung",
+  "Current Condition Alerts": "Warnungen bei aktueller Wetterlage",
+  "Current condition change": "Änderung der aktuellen Wetterlage",
+  "Speak when weather changes": "Bei Wetteränderungen vorlesen",
+  "Upcoming Weather Alerts": "Anstehende Wetterwarnungen",
+  "Heads-up before rain or snow": "Vor Regen oder Schnee warnen",
+  "Sunrise / sunset": "Sonnenaufgang und Sonnenuntergang",
+  "Time-based announcements": "Zeitgesteuerte Durchsagen",
+  "Scheduled forecasts": "Geplante Vorhersagen",
+  "Scheduled Forecasts": "Geplante Vorhersagen",
+  "Voice Satellite": "Sprachsatellit",
+  "Speak weather on voice queries": "Wetter bei Sprachabfragen vorlesen",
+  "Sensor Triggers": "Sensor-Auslöser",
+  "Announce when entity state changes": "Bei Zustandsänderungen einer Entität ansagen",
+  "Webhook Triggers": "Webhook-Auslöser",
+  "Create multiple webhooks with unique IDs for different users or scenarios.": "Erstelle mehrere Webhooks mit eindeutigen IDs für verschiedene Benutzer oder Szenarien.",
+  "Either URL triggers TTS when called.": "Beide URLs lösen beim Aufruf eine Sprachausgabe aus.",
+  "Webhook Configurations": "Webhook-Konfigurationen",
+  "Webhook ID": "Webhook-ID",
+  "Webhook URL": "Webhook-URL",
+  "Internal URL": "Interne URL",
+  "External URL": "Externe URL",
+  "Add Trigger": "Auslöser hinzufügen",
+  "Add Webhook": "Webhook hinzufügen",
+  "Required": "Erforderlich",
+  "Media Players": "Mediaplayer",
+  "Media Player": "Mediaplayer",
+  "Media Player *": "Mediaplayer *",
+  "All Media Players": "Alle Mediaplayer",
+  "No media players configured.": "Es sind keine Mediaplayer eingerichtet.",
+  "Add media player...": "Mediaplayer hinzufügen …",
+  "New player": "Neuer Player",
+  "Remove player": "Player entfernen",
+  "Configure in Media Players section": "Im Abschnitt „Mediaplayer“ einrichten",
+  "Speaker": "Lautsprecher",
+  "Volume": "Lautstärke",
+  "Announcement volume": "Durchsage-Lautstärke",
+  "Per-speaker playback": "Wiedergabe pro Lautsprecher",
+  "Cache TTS": "Sprachausgabe zwischenspeichern",
+  "Language": "Sprache",
+  "Voice options": "Stimmoptionen",
+  "No TTS": "Keine Sprachausgabe",
+  "No response from speaker": "Keine Rückmeldung vom Lautsprecher",
+  "Test announcement": "Durchsage testen",
+  "AI Rewrite": "KI-Textüberarbeitung",
+  "AI Rewrite Prompt": "Prompt für KI-Textüberarbeitung",
+  "AI Task Entity": "KI-Task-Entität",
+  "Rewrite TTS messages with an AI Task": "Sprachausgaben mit einer KI-Task überarbeiten",
+  "Conversation Commands (one per line)": "Konversationsbefehle (einer pro Zeile)",
+  "Intro Message": "Einleitung",
+  "Message Intro": "Einleitungstext",
+  "Opening phrase spoken before forecasts": "Einleitender Satz vor der Vorhersage",
+  "Here's your weather forecast": "Hier ist deine Wettervorhersage",
+  "Alert Sound": "Warnton",
+  "Test siren": "Sirene testen",
+  "Quiet Hours": "Ruhezeit",
+  "Quiet window": "Ruhezeitfenster",
+  "Enable quiet hours": "Ruhezeit aktivieren",
+  "Suppress selected announcements during overnight quiet hours (supports wrapping past midnight). Life-safety alerts like tornado and tropical default to still speaking.": "Unterdrücke ausgewählte Durchsagen während der nächtlichen Ruhezeit (auch über Mitternacht hinweg). Wichtige Warnungen, etwa vor Tornados und Tropenstürmen, werden standardmäßig weiterhin angesagt.",
+  "Checked types stay silent during the quiet window. Unchecked types always announce.": "Ausgewählte Typen bleiben während der Ruhezeit stumm. Nicht ausgewählte Typen werden immer angesagt.",
+  "Respect quiet hours for": "Ruhezeit beachten für",
+  "Active Days": "Aktive Tage",
+  "Active Hours": "Aktive Stunden",
+  "Announce Every": "Ansageintervall",
+  "Repeat interval": "Wiederholungsintervall",
+  "Minutes before": "Minuten vorher",
+  "Minute Offset": "Minutenverschiebung",
+  "Alert Lead Time": "Vorwarnzeit",
+  "Precipitation Threshold (%)": "Niederschlagsschwelle (%)",
+  "Outlook min probability (%)": "Mindestwahrscheinlichkeit der Vorhersage (%)",
+  "Wind Speed Threshold (for mention)": "Schwellenwert für Windgeschwindigkeit (für Erwähnung)",
+  "Wind Gust Threshold (for mention)": "Schwellenwert für Windböen (für Erwähnung)",
+  "Preroll (ms)": "Vorlauf (ms)",
+  "Trigger State": "Auslöserzustand",
+  "Entity": "Entität",
+  "Automation Entity": "Automatisierungs-Entität",
+  "Personal Name": "Eigener Name",
+  "Options (JSON)": "Optionen (JSON)",
+  "Watched countries (optional)": "Beobachtete Länder (optional)",
+  "Do not travel": "Von Reisen wird abgeraten",
+  "Reconsider travel ·": "Reise überdenken ·",
+  "Increased caution ·": "Erhöhte Vorsicht ·",
+  "Normal precautions ·": "Normale Vorsichtsmaßnahmen ·",
+  "Level 1": "Stufe 1",
+  "Level 2": "Stufe 2",
+  "Level 3": "Stufe 3",
+  "Level 4": "Stufe 4",
+  "Travel Advisories": "Reisewarnungen",
+  "Travel Advisory Alerts": "Reisewarnungen",
+  "State Department worldwide threat levels": "Weltweite Reisewarnstufen des US-Außenministeriums",
+  "Live data from the U.S. Department of State": "Live-Daten des US-Außenministeriums",
+  "Alert scope": "Geltungsbereich der Warnungen",
+  "Sensor scope": "Geltungsbereich der Sensoren",
+  "Use zone": "Zone verwenden",
+  "Bypass": "Umgehen",
+  "Only when polygon includes home": "Nur wenn das Polygon den Wohnort einschließt",
+  "Zone radius (miles)": "Zonenradius (Meilen)",
+  "Drag each hazard's radius around your home visually with live distance readouts.": "Ziehe den Radius jeder Gefahrenzone auf der Karte um deinen Wohnort. Die Entfernung wird dabei live angezeigt.",
+  "Edit zones on the map": "Zonen auf der Karte bearbeiten",
+  "Open map editor": "Karteneditor öffnen",
+  "Set the radius around your home for each hazard. Scope controls whether sensors and spoken alerts use the zone or bypass it for all data.": "Lege für jede Gefahr den Radius um deinen Wohnort fest. Der Geltungsbereich bestimmt, ob Sensoren und Durchsagen nur die Zone oder alle Daten berücksichtigen.",
+  "Hazard Map": "Gefahrenkarte",
+  "Hazards map": "Gefahrenkarte",
+  "Hazard Monitoring": "Gefahrenüberwachung",
+  "Nearby alerts and sensors always use real-time seismic data within your earthquake zone. Magnitude and radius live in": "Warnungen und Sensoren in deiner Nähe verwenden immer aktuelle Erdbebendaten aus deiner Erdbebenzone. Magnitude und Radius findest du unter",
+  "Earthquake": "Erdbeben",
+  "Earthquake Alerts": "Erdbebenwarnungen",
+  "Earthquake zone": "Erdbebenzone",
+  "Min magnitude": "Mindestmagnitude",
+  "Minimum magnitude, distance, and alert scope are set on the Earthquake card in": "Mindestmagnitude, Entfernung und Geltungsbereich der Warnungen legst du auf der Erdbebenkarte unter",
+  "Map time window": "Zeitraum der Karte",
+  "Past hour": "Letzte Stunde",
+  "Past 24 hours": "Letzte 24 Stunden",
+  "Past week": "Letzte Woche",
+  "Past month": "Letzter Monat",
+  "How far back the map shows earthquakes. Default is the past 24 hours.": "Wie weit die Karte zurückliegende Erdbeben anzeigt. Standardmäßig sind es die letzten 24 Stunden.",
+  "Map minimum magnitude": "Mindestmagnitude auf der Karte",
+  "Hide quakes weaker than this on the map.": "Schwächere Erdbeben werden auf der Karte ausgeblendet.",
+  "Show worldwide seismic activity on map": "Weltweite seismische Aktivität auf der Karte anzeigen",
+  "Tsunami alerts": "Tsunamiwarnungen",
+  "Lightning": "Blitze",
+  "Lightning zone": "Blitzzone",
+  "Live Blitzortung strike tracking": "Live-Blitzerfassung von Blitzortung",
+  "Strike retention (minutes)": "Anzeigedauer von Blitzen (Minuten)",
+  "How long strike markers stay visible on the map.": "Wie lange Blitze auf der Karte angezeigt werden.",
+  "Show live lightning on hazard map": "Blitze auf der Gefahrenkarte anzeigen",
+  "Volcano": "Vulkan",
+  "Volcano zone": "Vulkanzone",
+  "Volcano Alerts": "Vulkanwarnungen",
+  "Volcanic activity warnings": "Warnungen vor vulkanischer Aktivität",
+  "Minimum activity level, distance, and alert scope are set on the Volcano card in": "Mindestaktivität, Entfernung und Geltungsbereich legst du auf der Vulkankarte unter",
+  "Sensors track active volcanoes inside your volcano zone using the min activity level set in": "Sensoren erfassen aktive Vulkane in deiner Vulkanzone anhand der Mindestaktivität unter",
+  "Live U.S. wildfire data from the National Interagency Fire Center": "Live-Walbranddaten des National Interagency Fire Center der USA",
+  "Wildfires": "Waldbrände",
+  "Wildfire Alerts": "Waldbrandwarnungen",
+  "Wildfire zone": "Waldbrandzone",
+  "NIFC WFIGS active/ongoing incidents": "Aktive und laufende Einsätze aus NIFC WFIGS",
+  "Min fire size (acres)": "Mindestfläche (Acres)",
+  "Show wildfires on hazard map": "Waldbrände auf der Gefahrenkarte anzeigen",
+  "Show fire perimeters on map": "Waldbrandflächen auf der Karte anzeigen",
+  "Exclude prescribed burns (RX)": "Kontrollierte Brände ausschließen (RX)",
+  "Minimum fire size, distance, and alert scope are set on the Wildfire card in": "Mindestfläche, Entfernung und Geltungsbereich legst du auf der Waldbrandkarte unter",
+  "Air Quality": "Luftqualität",
+  "Air Quality Alerts": "Luftqualitätswarnungen",
+  "Air quality zone": "Luftqualitätszone",
+  "Real-time air quality from the EPA": "Luftqualitätsdaten in Echtzeit von der EPA",
+  "EPA AirNow reporting-area observations": "Messwerte aus den EPA-AirNow-Berichtsgebieten",
+  "Minimum category level, distance, and alert scope are set on the Air Quality card in": "Mindestkategorie, Entfernung und Geltungsbereich legst du auf der Luftqualitätskarte unter",
+  "Show air quality on hazard map": "Luftqualität auf der Gefahrenkarte anzeigen",
+  "Min category level": "Mindestkategorie",
+  "Minimum category level": "Mindestkategorie",
+  "Good and above (show all)": "Gut und besser (alle anzeigen)",
+  "Unhealthy and above": "Ungesund und schlechter",
+  "Unhealthy for Sensitive Groups and above": "Ungesund für empfindliche Gruppen und schlechter",
+  "Very Unhealthy and above": "Sehr ungesund und schlechter",
+  "Hazardous only": "Nur gesundheitsgefährdende Werte",
+  "Maximum lunar distances (LD)": "Maximale Mondentfernung (LD)",
+  "Space Map": "Weltraumkarte",
+  "Space settings…": "Weltraumeinstellungen …",
+  "Space": "Weltraum",
+  "Solar System": "Sonnensystem",
+  "3D solar system layers and map display": "3D-Ebenen des Sonnensystems und Kartendarstellung",
+  "Show planets": "Planeten anzeigen",
+  "Show dwarf planets": "Zwergplaneten anzeigen",
+  "Show natural moons": "Natürliche Monde anzeigen",
+  "Show spacecraft": "Raumfahrzeuge anzeigen",
+  "Show asteroids / NEOs": "Asteroiden und erdnahe Objekte anzeigen",
+  "Show comets": "Kometen anzeigen",
+  "Log-scale orbits (easier to see inner planets)": "Logarithmische Umlaufbahnen (innere Planeten besser sichtbar)",
+  "Spacecraft Tracking": "Raumfahrzeugverfolgung",
+  "Spacecraft Overhead Alerts": "Überflugwarnungen für Raumfahrzeuge",
+  "Spacecraft overhead": "Raumfahrzeug-Überflug",
+  "Overhead pass detection for sensors and automations": "Erkennung von Überflügen für Sensoren und Automatisierungen",
+  "Minimum elevation (°)": "Mindesthöhe (°)",
+  "Passes below this elevation are ignored.": "Überflüge unterhalb dieser Höhe werden ignoriert.",
+  "Horizons craft IDs (comma-separated)": "Horizons-IDs der Raumfahrzeuge (durch Komma getrennt)",
+  "SpaceMap module unavailable": "SpaceMap-Modul nicht verfügbar",
+  "Solar Weather View": "Weltraumwetter",
+  "Solar Weather Alerts": "Weltraumwetterwarnungen",
+  "Sun disk overlays from NOAA SWPC": "Sonnenkartenebenen der NOAA SWPC",
+  "Show active sunspot regions": "Aktive Sonnenfleckenregionen anzeigen",
+  "Show flare events": "Sonneneruptionen anzeigen",
+  "Announce geomagnetic storms": "Geomagnetische Stürme ansagen",
+  "Announce solar flares": "Sonneneruptionen ansagen",
+  "NEO Close Approaches": "Annäherungen erdnaher Objekte",
+  "NEO Close Approach Alerts": "Warnungen vor Annäherungen erdnaher Objekte",
+  "NEO Close Approach Soon": "Erdnahes Objekt nähert sich",
+  "Proximity thresholds for NEO sensors": "Abstandsschwellen für Sensoren erdnaher Objekte",
+  "Maximum lunar distances (LD)": "Maximale Mondentfernung (LD)",
+  "Hurricane Alerts": "Hurrikanwarnungen",
+  "Hurricane zone": "Hurrikanzone",
+  "Tornado Alerts": "Tornadowarnungen",
+  "Tornado zone": "Tornadozone",
+  "Tornado warnings use your home location with the radius, thresholds, and scope from": "Tornadowarnungen verwenden deinen Wohnort sowie Radius, Schwellenwerte und Geltungsbereich aus",
+  "Threat level": "Gefahrenstufe",
+  "Minimum announce level": "Niedrigste Ansagestufe",
+  "Minimum map level": "Niedrigste Kartenstufe",
+  "Min threat level": "Mindest-Gefahrenstufe",
+  "Threat level escalates": "Gefahrenstufe steigt",
+  "Home enters forecast cone": "Wohnort liegt im Vorhersagekegel",
+  "New nearby hurricane detected": "Neuer Hurrikan in der Nähe erkannt",
+  "Nearby storm warnings": "Sturmwarnungen in der Nähe",
+  "Map layers, solar weather display, and sensor thresholds. Spoken space alerts are configured in": "Kartenebenen, Weltraumwetter und Sensorschwellen. Weltraumwarnungen richtest du unter",
+  "Data source for the whole integration.": "Datenquelle für die gesamte Integration.",
+  "Data-source and map-quality filters per hazard. Zone radius, thresholds, and sensor/alert scope live in": "Datenquellen und Kartenfilter je Gefahr. Zonenradius, Schwellenwerte und Geltungsbereiche findest du unter",
+  "Customize the look and feel of Home Weather.": "Passe das Erscheinungsbild von Home Weather an.",
+  "Home Weather is optimized for dark environments and hazard monitoring.": "Home Weather ist für dunkle Umgebungen und die Gefahrenüberwachung optimiert.",
+  "Dark": "Dunkel",
+  "Light": "Hell",
+  "Dark Mode Active": "Dunkelmodus aktiv",
+  "Theme": "Design",
+  "Theme mode": "Designmodus",
+  "Colors": "Farben",
+  "Primary text": "Primärtext",
+  "Secondary text": "Sekundärtext",
+  "Dividers and outlines": "Trennlinien und Umrandungen",
+  "Base light or dark palette": "Helle oder dunkle Grundpalette",
+  "Per-element color overrides": "Farbüberschreibungen für einzelne Elemente",
+  "Panel-wide base palette. The default is Dark.": "Grundfarbpalette des Panels. Standardmäßig ist Dunkel eingestellt.",
+  "Choose a base theme and fine-tune individual colors. Changes preview instantly; Save to keep them.": "Wähle ein Grunddesign und passe einzelne Farben an. Änderungen werden sofort angezeigt. Speichere sie, um sie zu behalten.",
+  "Override any element. Untouched colors follow the base theme.": "Überschreibe einzelne Farben. Unveränderte Farben richten sich nach dem Grunddesign.",
+  "Theme customization options are coming in a future update.": "Weitere Designoptionen folgen in einem zukünftigen Update.",
+  "Colors": "Farben",
+  "Errors and warnings": "Fehler und Warnungen",
+  "Panels, inputs, menus": "Panels, Eingabefelder und Menüs",
+  "Cards / surfaces": "Karten und Flächen",
+  "Buttons, links, highlights": "Schaltflächen, Links und Hervorhebungen",
+  "Hints and labels": "Hinweise und Beschriftungen",
+  "Customize the look and feel of Home Weather.": "Passe das Erscheinungsbild von Home Weather an.",
+  "Reset to defaults": "Auf Standardwerte zurücksetzen",
+  "Enabled": "Aktiviert",
+  "Version and integration info": "Versions- und Integrationsinformationen",
+  "About": "Über",
+  "General": "Allgemein",
+  "Announcements": "Durchsagen",
+  "Appearance": "Darstellung",
+  "Hazard Monitoring": "Gefahrenüberwachung",
+  "Space": "Weltraum",
+  "Alert Zones": "Warngebiete",
+  "Configure alert zones, hazard monitoring, and announcements from the sidebar.": "Richte Warngebiete, Gefahrenüberwachung und Durchsagen über die Seitenleiste ein.",
+  "Weather entities": "Wetter-Entitäten",
+  "Select weather entity…": "Wetter-Entität auswählen …",
+  "No weather entities found. Add a weather integration in Home Assistant first.": "Keine Wetter-Entitäten gefunden. Richte zuerst eine Wetter-Integration in Home Assistant ein.",
+  "Data source for the whole integration.": "Datenquelle für die gesamte Integration.",
+  "Required. Must support hourly and daily forecasts.": "Erforderlich. Die Entität muss stündliche und tägliche Vorhersagen unterstützen.",
+  "Forecast Settings": "Vorhersageeinstellungen",
+  "Thresholds and limits": "Schwellenwerte und Grenzwerte",
+  "Optional": "Optional",
+  "COMING SOON": "DEMNÄCHST",
+  "Check Failed": "Prüfung fehlgeschlagen",
+  "Could not check for updates": "Updates konnten nicht gesucht werden",
+  "Try reloading the Home Weather integration, then hard-refresh the panel (Ctrl+F5).": "Lade die Home-Weather-Integration neu und aktualisiere das Panel anschließend vollständig (Strg+F5).",
+  "Configure in Media Players section": "Im Abschnitt „Mediaplayer“ einrichten",
+  "Add entities and define the state that triggers a TTS announcement.": "Füge Entitäten hinzu und lege den Zustand fest, der eine Sprachausgabe auslöst.",
+  "The settings below control the hazard map display.": "Mit den folgenden Einstellungen steuerst du die Gefahrenkarte.",
+  "Only color countries at or above this advisory level on the map.": "Färbe auf der Karte nur Länder ab dieser Warnstufe ein.",
+  "Comma-separated State Dept codes or country names. Leave blank to announce for all countries at or above the minimum level.": "Kommagetrennte Länderkennungen oder Ländernamen. Leer lassen, um alle Länder ab der Mindeststufe anzusagen.",
+  "Optional zodiac section appended to scheduled forecast announcements.": "Optionaler Tierkreisabschnitt am Ende geplanter Vorhersagen.",
+  "Include Chinese zodiac": "Chinesisches Tierkreiszeichen einbeziehen",
+  "Include western zodiac": "Westliches Tierkreiszeichen einbeziehen",
+  "How far ahead to warn about precipitation.": "Wie viele Minuten im Voraus vor Niederschlag gewarnt werden soll.",
+  "Alert Lead Time": "Vorwarnzeit",
+  "Map markers require both tracking enabled (in Alert Zones) and the Lightning layer on the hazard map. Data from": "Kartenmarkierungen erscheinen, wenn die Verfolgung in den Warngebieten und die Blitze-Ebene in der Gefahrenkarte aktiviert sind. Daten von",
+  "Open the Space Map from the top bar. Layer toggles also appear in the Space Map menubar.": "Öffne die Weltraumkarte über die obere Leiste. Ebenen lassen sich auch im Menü der Weltraumkarte ein- und ausschalten.",
+  "The radius controls which data is considered nearby for sensors and alerts.": "Der Radius bestimmt, welche Daten Sensoren und Warnungen als nahe berücksichtigen.",
+  "Controls the": "Steuert",
+  "Optional zodiac section appended to scheduled forecast announcements.": "Optionaler Tierkreisabschnitt am Ende geplanter Vorhersagen.",
+  "Weather Entity": "Wetter-Entität",
+  "Weather Source": "Wetterquelle",
+  "Hourly forecast": "Stündliche Vorhersage",
+  "Daily outlook": "Tagesübersicht",
+  "Back": "Zurück",
+  "Close": "Schließen",
+  "Click to select": "Zum Auswählen klicken",
+  "Open menu": "Menü öffnen",
+  "Application menu": "Anwendungsmenü",
+  "Loading location data…": "Standortdaten werden geladen …",
+  "Failed to load space map.": "Weltraumkarte konnte nicht geladen werden.",
+  "Failed to load zone editor": "Zonen-Editor konnte nicht geladen werden",
+  "Not configured": "Nicht eingerichtet",
+  "Enabled": "Aktiviert",
+  "Disabled": "Deaktiviert",
+  "Optional": "Optional",
+  "Internal URL": "Interne URL",
+  "External URL": "Externe URL",
+  "Open map editor": "Karteneditor öffnen",
+  "Edit zones on the map": "Zonen auf der Karte bearbeiten",
+  "1 hour": "1 Stunde",
+  "2 hours": "2 Stunden",
+  "3 hours": "3 Stunden",
+  "4 hours": "4 Stunden",
+  "6 hours": "6 Stunden",
+  "12 hours": "12 Stunden",
+  "15 minutes": "15 Minuten",
+  "30 minutes": "30 Minuten",
+  "45 minutes": "45 Minuten",
+  "Version unknown": "Version unbekannt",
+  "Controls": "Steuerung",
+  "Data by sunrise-sunset.org": "Daten von sunrise-sunset.org"
+});
+
+const HOME_WEATHER_EN_TRANSLATIONS = Object.freeze(Object.fromEntries(
+  Object.entries(HOME_WEATHER_DE_TRANSLATIONS).map(([english, german]) => [german, english])
+));
+
 class HomeWeatherPanel extends HTMLElement {
   constructor() {
     super();
@@ -63,6 +529,132 @@ class HomeWeatherPanel extends HTMLElement {
     this._saveToastEl = null;
     this._saveToastTimer = null;
     this._saveToastHideTimer = null;
+    this._localizationObserver = null;
+  }
+
+  _getUiLocale() {
+    const language = this._hass?.locale?.language
+      || this._hass?.language
+      || this._hass?.user?.language
+      || (typeof navigator !== "undefined" ? navigator.language : "")
+      || "en-US";
+    return String(language).replace("_", "-");
+  }
+
+  _getUiLanguage() {
+    return this._getUiLocale().toLowerCase().split(/[-_]/, 1)[0];
+  }
+
+  _translateDynamicUiText(text, language) {
+    if (language === "de") {
+      let match = text.match(/^(\d+)-day forecast$/);
+      if (match) return match[1] + "-Tage-Vorhersage";
+
+      match = text.match(/^(\d+(?:[.,]\d+)?)% illuminated$/);
+      if (match) return match[1].replace(".", ",") + "% beleuchtet";
+
+      match = text.match(/^Day ([\d.,]+) · Next full in ([\d.,]+) days$/);
+      if (match) return "Tag " + match[1].replace(".", ",") + " · Vollmond in " + match[2].replace(".", ",") + " Tagen";
+
+      match = text.match(/^Gusts (.+)$/);
+      if (match) return "Böen " + match[1];
+
+      match = text.match(/^Dew (.+)$/);
+      if (match) return "Taupunkt " + match[1];
+
+      match = text.match(/^(\d+) configured$/);
+      if (match) return match[1] + " eingerichtet";
+
+      match = text.match(/^Failed to load alerts: (.+)$/);
+      if (match) return "Warnungen konnten nicht geladen werden: " + match[1];
+
+      match = text.match(/^Enable (.+) monitoring$/);
+      if (match) return this._translateUiText(match[1]) + " überwachen";
+    }
+
+    return "";
+  }
+
+  _translateUiText(value) {
+    const text = String(value ?? "");
+    const trimmed = text.trim();
+    if (!trimmed) return text;
+
+    const language = this._getUiLanguage();
+    const dictionary = language === "de" ? HOME_WEATHER_DE_TRANSLATIONS : HOME_WEATHER_EN_TRANSLATIONS;
+    const translated = dictionary[trimmed] || this._translateDynamicUiText(trimmed, language);
+    if (!translated || translated === trimmed) return text;
+
+    const start = text.indexOf(trimmed);
+    return text.slice(0, start) + translated + text.slice(start + trimmed.length);
+  }
+
+  _localizeUiTextNode(node) {
+    const parent = node?.parentElement;
+    if (!parent || parent.closest("script, style, textarea, code, pre, svg")) return;
+
+    const value = node.nodeValue || "";
+    const translated = this._translateUiText(value);
+    if (translated !== value) node.nodeValue = translated;
+  }
+
+  _localizeUiElement(element) {
+    for (const attribute of ["aria-label", "alt", "placeholder", "title"]) {
+      const value = element.getAttribute(attribute);
+      if (value == null) continue;
+      const translated = this._translateUiText(value);
+      if (translated !== value) element.setAttribute(attribute, translated);
+    }
+  }
+
+  _localizeUiSubtree(root) {
+    if (!root || typeof document === "undefined") return;
+
+    if (root.nodeType === Node.TEXT_NODE) {
+      this._localizeUiTextNode(root);
+      return;
+    }
+
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      this._localizeUiElement(root);
+      root.querySelectorAll("[aria-label], [alt], [placeholder], [title]").forEach((element) => {
+        this._localizeUiElement(element);
+      });
+    }
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      this._localizeUiTextNode(node);
+    }
+  }
+
+  _startUiLocalizationObserver() {
+    if (this._localizationObserver || typeof MutationObserver === "undefined") return;
+
+    this._localizationObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "attributes") {
+          this._localizeUiElement(mutation.target);
+        } else if (mutation.type === "characterData") {
+          this._localizeUiTextNode(mutation.target);
+        }
+        mutation.addedNodes.forEach((node) => this._localizeUiSubtree(node));
+      }
+    });
+    this._localizationObserver.observe(this.shadowRoot, {
+      attributes: true,
+      attributeFilter: ["aria-label", "alt", "placeholder", "title"],
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    this._localizeUiSubtree(this.shadowRoot);
+  }
+
+  _stopUiLocalizationObserver() {
+    this._localizationObserver?.disconnect();
+    this._localizationObserver = null;
   }
 
   get _isNarrow() {
@@ -75,7 +667,11 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   set hass(hass) {
+    const previousLanguage = this._getUiLanguage();
     this._hass = hass;
+    if (previousLanguage !== this._getUiLanguage()) {
+      this._localizeUiSubtree(this.shadowRoot);
+    }
     if (hass && !this._config) {
       this._loadConfig();
     }
@@ -104,6 +700,7 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   connectedCallback() {
+    this._startUiLocalizationObserver();
     this._mediaQuery = window.matchMedia("(max-width: 768px)");
     this._onMediaChange = () => this._render();
     this._mediaQuery.addEventListener("change", this._onMediaChange);
@@ -120,6 +717,7 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._stopUiLocalizationObserver();
     this._stopUpdateCheckPoll();
     this._stopAtmosphereClock();
     if (this._mediaQuery && this._onMediaChange) {
@@ -590,8 +1188,9 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   _formatAtmosphereDateTime(date = new Date()) {
-    const timeStr = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    const dateStr = date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    const locale = this._getUiLocale();
+    const timeStr = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+    const dateStr = date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
     return `${timeStr} · ${dateStr}`;
   }
 
@@ -923,7 +1522,7 @@ class HomeWeatherPanel extends HTMLElement {
 
   _formatTime(dt) {
     if (!dt) return "";
-    return new Date(dt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return new Date(dt).toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" });
   }
 
   _formatDay(dt) {
@@ -932,41 +1531,33 @@ class HomeWeatherPanel extends HTMLElement {
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    if (d.toDateString() === today.toDateString()) return "Today";
-    if (d.toDateString() === tomorrow.toDateString()) return "Tomorrow";
-    return d.toLocaleDateString("en-US", { weekday: "long" });
+    if (d.toDateString() === today.toDateString()) return this._translateUiText("Today");
+    if (d.toDateString() === tomorrow.toDateString()) return this._translateUiText("Tomorrow");
+    return d.toLocaleDateString(this._getUiLocale(), { weekday: "long" });
   }
 
   _formatDayShort(dt) {
     if (!dt) return "";
-    return new Date(dt).toLocaleDateString("en-US", { weekday: "short" });
+    return new Date(dt).toLocaleDateString(this._getUiLocale(), { weekday: "short" });
   }
 
   _formatDayLabel(dt) {
     if (!dt) return "";
     const d = new Date(dt);
     const today = new Date();
-    if (d.toDateString() === today.toDateString()) return "Today";
-    return d.toLocaleDateString("en-US", { weekday: "short" });
+    if (d.toDateString() === today.toDateString()) return this._translateUiText("Today");
+    return d.toLocaleDateString(this._getUiLocale(), { weekday: "short" });
   }
 
   _formatDateMMDD(dt) {
     if (!dt) return "";
-    const d = new Date(dt);
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${m}/${day}`;
+    return new Date(dt).toLocaleDateString(this._getUiLocale(), { month: "2-digit", day: "2-digit" });
   }
 
   _formatDateLong(d) {
     if (!d) return "";
     const date = d instanceof Date ? d : new Date(d);
-    const weekday = date.toLocaleDateString("en-US", { weekday: "long" });
-    const month = date.toLocaleDateString("en-US", { month: "long" });
-    const day = date.getDate();
-    const suffix = day % 10 === 1 && day !== 11 ? "st" : day % 10 === 2 && day !== 12 ? "nd" : day % 10 === 3 && day !== 13 ? "rd" : "th";
-    const year = date.getFullYear();
-    return `${weekday}, ${month} ${day}${suffix} ${year}`;
+    return date.toLocaleDateString(this._getUiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   }
 
   _getMoonPhase(date) {
@@ -996,7 +1587,7 @@ class HomeWeatherPanel extends HTMLElement {
   _formatDateTimeWithTime(d) {
     if (!d) return "";
     const date = d instanceof Date ? d : new Date(d);
-    const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const time = date.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" });
     const dateStr = this._formatDateLong(d);
     return `${time} – ${dateStr}`;
   }
@@ -1665,7 +2256,7 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   _getConditionLabel(condition, datetime, conditionLabel) {
-    if (conditionLabel) return conditionLabel;
+    if (conditionLabel) return this._translateUiText(conditionLabel);
     return this._conditionLabelFromSlug(condition) || "—";
   }
 
@@ -1690,7 +2281,7 @@ class HomeWeatherPanel extends HTMLElement {
       windy: "Windy",
       "windy-variant": "Windy & Cloudy",
     };
-    return labels[slug] || "";
+    return this._translateUiText(labels[slug] || "");
   }
 
   _canonicalConditionSlug(condition) {
@@ -1721,7 +2312,7 @@ class HomeWeatherPanel extends HTMLElement {
 
   _formatConditionText(entry) {
     if (entry && typeof entry === "object" && entry.condition_label) {
-      return entry.condition_label;
+      return this._translateUiText(entry.condition_label);
     }
     const raw = typeof entry === "object" ? (entry?.condition || entry?.state || "") : entry;
     if (!raw || !String(raw).trim()) return "—";
@@ -5064,6 +5655,7 @@ class HomeWeatherPanel extends HTMLElement {
     // [data-hw-theme]. The --hw-* tokens already inherit into their shadow DOMs
     // from the host, so this is purely an explicit signal for child code.
     this._propagateThemeToChildren(this._getAppearance().mode);
+    this._localizeUiSubtree(s);
   }
 
   /**
