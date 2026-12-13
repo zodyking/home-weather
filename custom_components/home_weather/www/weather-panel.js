@@ -20,6 +20,7 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "45 minutes": "45 Minuten",
   "6 hours": "6 Stunden",
   "7-day forecast": "7-Tage-Vorhersage",
+  "8 hours": "8 Stunden",
   "About": "Über",
   "Active Days": "Aktive Tage",
   "Active Hours": "Aktive Stunden",
@@ -66,6 +67,8 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "binary sensor and closest-NEO sensors. Spoken flyby alerts are in": "Binärsensor und Sensoren für nächstgelegene erdnahe Objekte. Ansagen zu Überflügen findest du unter",
   "Buttons, links, highlights": "Schaltflächen, Links und Hervorhebungen",
   "Bypass": "Umgehen",
+  "Bypass active — sensors use all": "Umgehung aktiv — Sensoren berücksichtigen alle",
+  "Bypass active — spoken alerts use all": "Umgehung aktiv — Durchsagen berücksichtigen alle",
   "Cache TTS": "Sprachausgabe zwischenspeichern",
   "Cards / surfaces": "Karten und Flächen",
   "Check Failed": "Prüfung fehlgeschlagen",
@@ -214,6 +217,7 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "Low": "Niedrig",
   "Low temperature": "Tiefsttemperatur",
   "Lunar cycle": "Mondphase",
+  "Map": "Karte",
   "Map layers, solar weather display, and sensor thresholds. Spoken space alerts are configured in": "Kartenebenen, Weltraumwetter und Sensorschwellen. Weltraumwarnungen richtest du unter",
   "Map markers require both tracking enabled (in Alert Zones) and the Lightning layer on the hazard map. Data from": "Kartenmarkierungen erscheinen, wenn die Verfolgung in den Warngebieten und die Blitze-Ebene in der Gefahrenkarte aktiviert sind. Daten von",
   "Map minimum magnitude": "Mindestmagnitude auf der Karte",
@@ -269,6 +273,8 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "Not configured": "Nicht eingerichtet",
   "Now": "Jetzt",
   "NWS weather alerts": "NWS-Wetterwarnungen",
+  "Off": "Aus",
+  "On": "Ein",
   "Only color countries at or above this advisory level on the map.": "Färbe auf der Karte nur Länder ab dieser Warnstufe ein.",
   "Only when polygon includes home": "Nur wenn das Polygon den Wohnort einschließt",
   "Open Hazard Map": "Gefahrenkarte öffnen",
@@ -308,6 +314,7 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "Proximity thresholds for NEO sensors": "Abstandsschwellen für Sensoren erdnaher Objekte",
   "Quiet Hours": "Ruhezeit",
   "Quiet window": "Ruhezeitfenster",
+  "Radar": "Radar",
   "Rain": "Regen",
   "Real-time air quality from the EPA": "Luftqualitätsdaten in Echtzeit von der EPA",
   "Reconsider travel ·": "Reise überdenken ·",
@@ -325,6 +332,7 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "Rewrite TTS messages with an AI Task": "Sprachausgaben mit einer KI-Task überarbeiten",
   "Runs the webhook forecast for the first enabled webhook above.": "Löst die Vorhersage über den ersten oben aktivierten Webhook aus.",
   "Safety": "Sicherheit",
+  "Satellite": "Satellit",
   "Save": "Speichern",
   "Save settings first": "Speichere zuerst die Einstellungen",
   "Save to generate URLs": "Speichern, um URLs zu erzeugen",
@@ -406,6 +414,7 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "Today": "Heute",
   "Today's range": "Temperaturspanne heute",
   "Toggle details": "Details umschalten",
+  "Toggle section": "Abschnitt ein- oder ausklappen",
   "Tomorrow": "Morgen",
   "Tornado": "Tornado",
   "Tornado Alerts": "Tornadowarnungen",
@@ -449,6 +458,7 @@ const HOME_WEATHER_DE_TRANSLATIONS = Object.freeze({
   "Waxing Crescent": "Zunehmende Sichel",
   "Waxing Gibbous": "Zunehmender Mond",
   "weather": "Wetter",
+  "Weather": "Wetter",
   "Weather data not available. Please configure the integration in Settings.": "Keine Wetterdaten verfügbar. Bitte richte die Integration in den Einstellungen ein.",
   "Weather entities": "Wetter-Entitäten",
   "Weather Entity": "Wetter-Entität",
@@ -599,22 +609,22 @@ class HomeWeatherPanel extends HTMLElement {
       match = text.match(/^(.+) color$/);
       if (match) return "Farbe für " + this._translateUiText(match[1]);
 
-      match = text.match(/^(.+), (\\d+) active$/);
+      match = text.match(/^(.+), (\d+) active$/);
       if (match) return this._translateUiText(match[1]) + ", " + match[2] + " aktiv";
 
-      match = text.match(/^Bypass active — sensors use all (.+) data regardless of distance and thresholds\\.$/);
+      match = text.match(/^Bypass active — sensors use all (.+) data regardless of distance and thresholds\.$/);
       if (match) return "Umgehung aktiv — Sensoren berücksichtigen alle Daten zu " + this._translateUiText(match[1]) + " unabhängig von Entfernung und Schwellenwerten.";
 
-      match = text.match(/^Bypass active — spoken alerts use all (.+) data regardless of distance and thresholds\\.$/);
+      match = text.match(/^Bypass active — spoken alerts use all (.+) data regardless of distance and thresholds\.$/);
       if (match) return "Umgehung aktiv — Durchsagen berücksichtigen alle Daten zu " + this._translateUiText(match[1]) + " unabhängig von Entfernung und Schwellenwerten.";
     } else {
-      let match = text.match(/^(\\d+)-Tage-Vorhersage$/);
+      let match = text.match(/^(\d+)-Tage-Vorhersage$/);
       if (match) return match[1] + "-day forecast";
 
-      match = text.match(/^(\\d+(?:[.,]\\d+)?)% beleuchtet$/);
+      match = text.match(/^(\d+(?:[.,]\d+)?)% beleuchtet$/);
       if (match) return match[1].replace(",", ".") + "% illuminated";
 
-      match = text.match(/^Tag ([\\d.,]+) · Vollmond in ([\\d.,]+) Tagen$/);
+      match = text.match(/^Tag ([\d.,]+) · Vollmond in ([\d.,]+) Tagen$/);
       if (match) return "Day " + match[1].replace(",", ".") + " · Next full in " + match[2].replace(",", ".") + " days";
 
       match = text.match(/^Böen (.+)$/);
@@ -629,7 +639,6 @@ class HomeWeatherPanel extends HTMLElement {
 
     return "";
   }
-
   _translateUiText(value) {
     const text = String(value ?? "");
     const trimmed = text.trim();
