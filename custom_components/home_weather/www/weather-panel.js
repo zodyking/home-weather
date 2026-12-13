@@ -1186,7 +1186,10 @@ class HomeWeatherPanel extends HTMLElement {
 
     const formatDate = (d) => {
       if (!d) return "";
-      return d.toLocaleDateString(this._getUiLocale(), { year: "numeric", month: "short", day: "numeric" });
+      if (this._getUiLanguage() === "de") {
+        return d.toLocaleDateString(this._getUiLocale(), { year: "numeric", month: "short", day: "numeric" });
+      }
+      return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
     };
 
     let statusBadge = "";
@@ -1252,10 +1255,14 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   _formatAtmosphereDateTime(date = new Date()) {
+    const timeStr = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const dateStr = date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    if (this._getUiLanguage() !== "de") return `${timeStr} · ${dateStr}`;
+
     const locale = this._getUiLocale();
-    const timeStr = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
-    const dateStr = date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
-    return `${timeStr} · ${dateStr}`;
+    const localizedTime = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+    const localizedDate = date.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" });
+    return `${localizedTime} · ${localizedDate}`;
   }
 
   _updateAtmosphereClock() {
@@ -1289,7 +1296,11 @@ class HomeWeatherPanel extends HTMLElement {
   }
 
   _formatSunTime(dt) {
-    return dt ? dt.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" }) : "—";
+    if (!dt) return "—";
+    if (this._getUiLanguage() === "de") {
+      return dt.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" });
+    }
+    return dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   }
 
   _patchSunPanelTimes() {
@@ -1586,7 +1597,10 @@ class HomeWeatherPanel extends HTMLElement {
 
   _formatTime(dt) {
     if (!dt) return "";
-    return new Date(dt).toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" });
+    if (this._getUiLanguage() === "de") {
+      return new Date(dt).toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" });
+    }
+    return new Date(dt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   }
 
   _formatDay(dt) {
@@ -1595,33 +1609,61 @@ class HomeWeatherPanel extends HTMLElement {
     const today = new Date();
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
-    if (d.toDateString() === today.toDateString()) return this._translateUiText("Today");
-    if (d.toDateString() === tomorrow.toDateString()) return this._translateUiText("Tomorrow");
-    return d.toLocaleDateString(this._getUiLocale(), { weekday: "long" });
+
+    if (this._getUiLanguage() === "de") {
+      if (d.toDateString() === today.toDateString()) return this._translateUiText("Today");
+      if (d.toDateString() === tomorrow.toDateString()) return this._translateUiText("Tomorrow");
+      return d.toLocaleDateString(this._getUiLocale(), { weekday: "long" });
+    }
+
+    if (d.toDateString() === today.toDateString()) return "Today";
+    if (d.toDateString() === tomorrow.toDateString()) return "Tomorrow";
+    return d.toLocaleDateString("en-US", { weekday: "long" });
   }
 
   _formatDayShort(dt) {
     if (!dt) return "";
-    return new Date(dt).toLocaleDateString(this._getUiLocale(), { weekday: "short" });
+    if (this._getUiLanguage() === "de") {
+      return new Date(dt).toLocaleDateString(this._getUiLocale(), { weekday: "short" });
+    }
+    return new Date(dt).toLocaleDateString("en-US", { weekday: "short" });
   }
 
   _formatDayLabel(dt) {
     if (!dt) return "";
     const d = new Date(dt);
     const today = new Date();
-    if (d.toDateString() === today.toDateString()) return this._translateUiText("Today");
-    return d.toLocaleDateString(this._getUiLocale(), { weekday: "short" });
+    if (this._getUiLanguage() === "de") {
+      if (d.toDateString() === today.toDateString()) return this._translateUiText("Today");
+      return d.toLocaleDateString(this._getUiLocale(), { weekday: "short" });
+    }
+    if (d.toDateString() === today.toDateString()) return "Today";
+    return d.toLocaleDateString("en-US", { weekday: "short" });
   }
 
   _formatDateMMDD(dt) {
     if (!dt) return "";
-    return new Date(dt).toLocaleDateString(this._getUiLocale(), { month: "2-digit", day: "2-digit" });
+    const d = new Date(dt);
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    if (this._getUiLanguage() === "de") {
+      return d.toLocaleDateString(this._getUiLocale(), { day: "2-digit", month: "2-digit" });
+    }
+    return `${m}/${day}`;
   }
 
   _formatDateLong(d) {
     if (!d) return "";
     const date = d instanceof Date ? d : new Date(d);
-    return date.toLocaleDateString(this._getUiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    if (this._getUiLanguage() === "de") {
+      return date.toLocaleDateString(this._getUiLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    const weekday = date.toLocaleDateString("en-US", { weekday: "long" });
+    const month = date.toLocaleDateString("en-US", { month: "long" });
+    const day = date.getDate();
+    const suffix = day % 10 === 1 && day !== 11 ? "st" : day % 10 === 2 && day !== 12 ? "nd" : day % 10 === 3 && day !== 13 ? "rd" : "th";
+    const year = date.getFullYear();
+    return `${weekday}, ${month} ${day}${suffix} ${year}`;
   }
 
   _getMoonPhase(date) {
@@ -1651,7 +1693,9 @@ class HomeWeatherPanel extends HTMLElement {
   _formatDateTimeWithTime(d) {
     if (!d) return "";
     const date = d instanceof Date ? d : new Date(d);
-    const time = date.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" });
+    const time = this._getUiLanguage() === "de"
+      ? date.toLocaleTimeString(this._getUiLocale(), { hour: "numeric", minute: "2-digit" })
+      : date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
     const dateStr = this._formatDateLong(d);
     return `${time} – ${dateStr}`;
   }
